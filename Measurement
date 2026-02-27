@@ -1,0 +1,95 @@
+index.html
+style.css
+app.js
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Furniture Link Preview</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h2>Paste Furniture Link</h2>
+
+  <input
+    type="text"
+    id="linkInput"
+    placeholder="Paste furniture product link..."
+  />
+
+  <button onclick="generatePreview()">Preview</button>
+
+  <div id="previewCard" class="hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+body {
+  font-family: Arial, sans-serif;
+  padding: 30px;
+  background: #f5f5f5;
+}
+
+input {
+  width: 80%;
+  padding: 10px;
+  margin-top: 10px;
+}
+
+button {
+  padding: 10px 15px;
+  margin-left: 5px;
+  cursor: pointer;
+}
+
+#previewCard {
+  background: white;
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 8px;
+  max-width: 500px;
+}
+
+#previewCard img {
+  width: 100%;
+  border-radius: 6px;
+}
+
+.hidden {
+  display: none;
+}
+function generatePreview() {
+  const link = document.getElementById("linkInput").value;
+  const preview = document.getElementById("previewCard");
+
+  if (!link) {
+    alert("Paste a link first");
+    return;
+  }
+
+  const apiURL = `https://api.microlink.io/?url=${encodeURIComponent(link)}`;
+
+  fetch(apiURL)
+    .then(res => res.json())
+    .then(data => {
+      if (!data.data) {
+        alert("Could not generate preview");
+        return;
+      }
+
+      const { title, description, image, url } = data.data;
+
+      preview.innerHTML = `
+        <img src="${image?.url || ''}">
+        <h3>${title || "No title found"}</h3>
+        <p>${description || ""}</p>
+        <a href="${url}" target="_blank">Visit Website</a>
+      `;
+
+      preview.classList.remove("hidden");
+    })
+    .catch(() => {
+      alert("Error fetching preview");
+    });
+}
